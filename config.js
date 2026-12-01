@@ -7,7 +7,7 @@
    «service_role / secret» kalitni BU YERGA HECH QACHON YOZMANG.
    ===================================================================== */
 window.KLINIKA = {
-  SUPABASE_URL: ‘https://wpbrmyxzqalmluwmktew.supabase.co',
+  SUPABASE_URL: 'https://wpbrmyxzqalmluwmktew.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_n8z9vqOw3Ej8ctsvm7APmA_MmlxCUdr',
   KLINIKA_NOMI: 'Klinika'
 };
