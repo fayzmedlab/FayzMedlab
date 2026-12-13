@@ -5,6 +5,9 @@ on:
     - cron: '17 3 */2 * *'   # har 2 kunda, Toshkent vaqti bilan 08:17 atrofida
   workflow_dispatch:          # qo'lda sinab ko'rish uchun «Run workflow» tugmasi
 
+permissions:
+  contents: write             # repo «jonli» turishi uchun oyiga bir marta kichik yozuv qiladi
+
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -18,3 +21,17 @@ jobs:
           curl -fsS --retry 3 --retry-delay 20 -X POST "$URL/rest/v1/rpc/ping" \
             -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
           echo
+      - name: GitHub bu ishni o'chirib qo'ymasligi uchun (30 kunda bir marta)
+        run: |
+          oxirgi=$(git log -1 --format=%ct)
+          hozir=$(date +%s)
+          if [ $(( (hozir - oxirgi) / 86400 )) -ge 30 ]; then
+            date -u +"%Y-%m-%d %H:%M UTC" > .github/oxirgi-ping.txt
+            git config user.name "supabase-ping"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/oxirgi-ping.txt
+            git commit -m "Avtomatik: repo faol turibdi"
+            git push
+          else
+            echo "Oxirgi o'zgarishdan $(( (hozir - oxirgi) / 86400 )) kun o'tdi, hali kerak emas."
+          fi
