@@ -322,7 +322,7 @@ function qobiq() {
         (huquq('utt') ? navLink('#/utt', 'wave', 'UTT', ME.nav && ME.nav.utt) : '') +
         navLink('#/bemorlar', 'users', 'Bemorlar') +
         navLink('#/ombor', 'box', 'Ombor (reagentlar)', ME.nav && ME.nav.ombor) +
-        (huquq('qabul') ? '<div class="gl">Pul</div>' + navLink('#/kassa', 'cash', 'Kassa') + navLink('#/qarzdorlar', 'alert', 'Qarzdorlar') : '') +
+        (huquq('qabul') ? '<div class="gl">Pul</div>' + navLink('#/kassa', 'cash', 'Kassa') + navLink('#/foizlar', 'wallet', 'Foizlarni berish') : '') +
         (foizli ? navLink('#/mening', 'wallet', 'Mening ulushim') : '') +
         (huquq('admin') ? '<div class="gl">Boshqaruv</div>' + navLink('#/hisobot', 'chart', 'Hisobotlar') + navLink('#/maosh', 'wallet', 'Xodimlar oyligi') + navLink('#/xarajatlar', 'receipt', 'Xarajatlar') +
           navLink('#/sozlamalar', 'sliders', 'Sozlamalar') + navLink('#/jurnal', 'book', 'Jurnal') : '') +
@@ -398,7 +398,7 @@ function bemorTaklif(inp, tanlash) {
 
 /* ---------------- sahifalar yo'riqnomasi (router) ---------------- */
 var VIEWS = {};      // pastda to'ldiriladi
-var RUXSAT = { maosh: 'admin', qabul: 'qabul', kassa: 'qabul', qarzdorlar: 'qabul', lab: 'lab', utt: 'utt', hisobot: 'admin', xarajatlar: 'admin',
+var RUXSAT = { maosh: 'admin', qabul: 'qabul', kassa: 'qabul', qarzdorlar: 'qabul', foizlar: 'qabul', lab: 'lab', utt: 'utt', hisobot: 'admin', xarajatlar: 'admin',
                sozlamalar: 'admin', xizmat: 'admin', xodim: 'admin', jurnal: 'admin', kirim: 'lab' };
 
 async function yonalish() {
@@ -526,7 +526,7 @@ function chiplar(r) {
   return '<div class="chips">' + (r.lab_soni ? '<span class="tag lab">' + ic('flask', 13) + ' ' + r.lab_soni + '</span>' : '') +
     (r.utt_soni ? '<span class="tag utt">' + ic('wave', 13) + ' ' + r.utt_soni + '</span>' : '') + '</div>';
 }
-function qarzTag(r) { return r.qarz > 0 && huquq('qabul') ? ' <span class="tag r">qarz ' + pul(r.qarz) + '</span>' : ''; }
+function qarzTag(r) { return r.qarz > 0 && huquq('qabul') ? ' <span class="tag r">to\'lanmagan ' + pul(r.qarz) + '</span>' : ''; }
 var ORN_P = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ORN_P = e; var b = document.getElementById('orn'); if (b) b.hidden = false; });
 window.addEventListener('appinstalled', function () { ORN_P = null; var b = document.getElementById('orn'); if (b) b.hidden = true; toast("Ilova o'rnatildi.", 'ok'); });
@@ -597,7 +597,6 @@ VIEWS.bosh = async function (V) {
         '<a class="st lab" href="#/lab"><div class="si">' + ic('flask', 22) + '</div><div><b>' + d.kut.lab + ' / ' + d.kut.utt + '</b><span>Kutmoqda: lab / UTT</span></div></a>' +
         '<a class="st ok" href="#/buyurtmalar?f=tayyor"><div class="si">' + ic('check', 22) + '</div><div><b>' + d.tayyor.length + '</b><span>Natija tayyor, berilmagan</span></div></a>' +
         '<a class="st" href="#/bemorlar"><div class="si">' + ic('users', 22) + '</div><div><b>' + st.bemorlar + '</b><span>Jami bemorlar</span></div></a>' +
-        '<a class="st er" href="#/qarzdorlar"><div class="si">' + ic('alert', 22) + '</div><div><b>' + pul(d.qarz) + '</b><span>Qarzdorlik · ' + st.qarzdor + ' ta bemor</span></div></a>' +
         '<a class="st wa" href="#/ombor"><div class="si">' + ic('box', 22) + '</div><div><b>' + om.jami + '</b><span>Reagent · ' + om.kam_soni + ' ta kam · ' + om.muddat_soni + ' ta muddati yaqin</span></div></a>' +
         (st.otkaz_soni ? '<a class="st wa" href="#/hisobot?tur=otkazlar"><div class="si">' + ic('undo', 22) + '</div><div><b>' + pul(st.otkaz) + '</b><span>Bugun otkaz · ' + st.otkaz_soni + ' ta tekshiruv</span></div></a>' : '') +
         '</div>';
@@ -608,8 +607,7 @@ VIEWS.bosh = async function (V) {
         '<div class="card"><h2>' + ic('tag') + ' Xizmatlar ulushi (30 kun)</h2>' + aylanaGrafik(topVaBoshqa(d.xizmat_ulush, 'nom', 'summa', 6)) + '</div></div>';
       h += '<div class="cols eq"><div class="card"><h2>' + ic('cash') + ' Bugungi kassa</h2>' +
         '<div class="stats mini"><div class="st"><div><span>' + ic('cash', 15) + ' Naqd</span><b>' + pul(k.naqd) + '</b></div></div><div class="st"><div><span>' + ic('card', 15) + ' Karta</span><b>' + pul(k.karta) + '</b></div></div>' +
-        '<div class="st"><div><span>' + ic('bank', 15) + ' O\'tkazma</span><b>' + pul(k.otkazma) + '</b></div></div><div class="st"><div><span>' + ic('book', 15) + ' Qarzga qoldi</span><b class="qarz">' + pul(k.qarzga) + '</b></div></div></div>' +
-        '<div class="lrow"><div class="grow"><b>Oldingi qarzlar bo\'yicha to\'lovlar</b><span>bugun undirildi (yuqoridagi summalar ichida)</span></div><b class="yaxshi">+' + pul(k.eski_qarz) + '</b></div>' +
+        '<div class="st"><div><span>' + ic('bank', 15) + ' O\'tkazma</span><b>' + pul(k.otkazma) + '</b></div></div></div>' +
         '<div class="lrow"><div class="grow"><b>Naqd qaytarishlar (otkaz)</b><span>bemorlarga qaytarib berildi</span></div><b class="qarz">−' + pul(k.naqd_qaytar) + '</b></div>' +
         '<div class="lrow"><div class="grow"><b>Naqd xarajatlar</b><span>kassadan chiqqan</span></div><b class="qarz">−' + pul(k.naqd_xarajat) + '</b></div>' +
         '<div class="lrow hl"><div class="grow"><b>Kassada bo\'lishi kerak (naqd)</b><span>naqd tushum − qaytarishlar − xarajatlar</span></div><b class="big">' +
@@ -619,9 +617,9 @@ VIEWS.bosh = async function (V) {
         (d.oxirgi.length ? d.oxirgi.map(function (r) {
           return '<tr class="cl" data-href="#/b/' + r.id + '"><td><span class="nr">' + r.raqam + '</span></td><td><b>' + esc(r.fio) + '</b><br><span class="muted sm">' +
             esc(r.sana !== bugun() ? sanaF(r.sana) + ', ' : '') + esc(r.vaqt) + '</span></td><td class="right n"><b>' + pul(r.net) + '</b>' +
-            (r.qarz > 0 ? '<br><span class="qarz sm">qarz ' + pul(r.qarz) + '</span>' : '') + '</td><td>' + holat(r) + '</td>' +
+            (r.qarz > 0 ? '<br><span class="qarz sm">to\'lanmagan ' + pul(r.qarz) + '</span>' : '') + '</td><td>' + holat(r) + '</td>' +
             '<td class="nowrap"><button type="button" class="ib" title="Chek" data-chek="' + r.id + '">' + ic('printer', 17) + '</button>' +
-            (ME.admin && !r.bekor && r.tayyor < r.soni ? '<a class="ib" title="Otkaz" href="#/b/' + r.id + '?otkaz=1">' + ic('undo', 17) + '</a>' : '') + '</td></tr>';
+            (huquq('qabul') && !r.bekor && r.tayyor < r.soni ? '<a class="ib" title="Otkaz" href="#/b/' + r.id + '?otkaz=1">' + ic('undo', 17) + '</a>' : '') + '</td></tr>';
         }).join('') : '<tr><td colspan="5">' + bosh('Hali qabul yo\'q', 'clock') + '</td></tr>') + '</tbody></table></div></div></div>';
     } else {
       h += '<div class="stats"><a class="st" href="#/buyurtmalar"><div class="si">' + ic('users', 22) + '</div><div><b>' + faol + '</b><span>Bugun qabul qilindi</span></div></a>' +
@@ -733,7 +731,7 @@ VIEWS.qabul = async function (V, p, q) {
     if (!touched) $('#tolov').value = h.net ? pul(h.net) : '';
     var paid = num($('#tolov').value), w = $('#qw');
     if (!h.items.length) w.hidden = true;
-    else if (paid < h.net) { w.hidden = false; w.className = 'warn'; w.textContent = 'Qarz qoladi: ' + pul(h.net - paid) + " so'm (natija to'lovdan keyin beriladi)"; }
+    else if (paid < h.net) { w.hidden = false; w.className = 'warn r'; w.textContent = "To'lov yetmaydi: yana " + pul(h.net - paid) + " so'm. Qarzga ishlanmaydi."; }
     else if (paid > h.net) { w.hidden = false; w.className = 'warn r'; w.textContent = "To'lov hisobdan ko'p — " + pul(h.net) + " so'm yozing"; }
     else w.hidden = true;
   }
@@ -766,7 +764,7 @@ VIEWS.qabul = async function (V, p, q) {
       (b.tashrif ? 'Avval ' + b.tashrif + ' marta kelgan' + (b.oxirgi ? ' · oxirgi: ' + sanaF(b.oxirgi) : '') : 'Birinchi tashrif');
     $('#yil').value = b.tug_yil || ''; setJins(b.jins || '');
     var kq = $('#kqarz');
-    if (b.qarz > 0) { kq.hidden = false; kq.textContent = "Diqqat: bu bemorning oldingi qarzi bor: " + pul(b.qarz) + " so'm"; } else kq.hidden = true;
+    if (b.qarz > 0) { kq.hidden = false; kq.textContent = "Diqqat: bu bemorning oldingi to'lanmagan summasi bor: " + pul(b.qarz) + " so'm"; } else kq.hidden = true;
     $('#xs').focus();
   }
   function bemorTozala() {
@@ -857,11 +855,10 @@ VIEWS.qabul = async function (V, p, q) {
     if (y && !/^(19|20)\d\d$/.test(y)) { er.push("Tug'ilgan yil noto'g'ri."); $('#yil').classList.add('bad'); }
     if (er.length) { $('#err').textContent = er.join(' '); return; }
     var h = hisob(), paid = Math.min(num($('#tolov').value), h.net);
-    if (paid < h.net && !ME.admin && ME.klinika.qarzga_qabul === '0') {
-      $('#err').textContent = "To'liq to'lovsiz qabul qilish o'chirilgan. Bemor " + pul(h.net) + " so'm to'lashi kerak (yoki administratorga ayting).";
-      return;
+    if (paid < h.net) {
+      $('#err').textContent = "Bemor to'liq to'lashi kerak: " + pul(h.net) + " so'm. Klinikada qarzga ishlanmaydi.";
+      $('#tolov').classList.add('bad'); return;
     }
-    if (paid < h.net && !confirm("Bemor to'liq to'lamadi.\nQarz: " + pul(h.net - paid) + " so'm.\n\nShunday saqlaymizmi?")) return;
     jim(bajar($('#save'), async function () {
       var r = await rpc('yangi_qabul', { p: {
         bemor_id: KN ? KN.id : null, fio: $('#fio').value, telefon: $('#tel').value, tug_yil: y, jins: jinsVal(),
@@ -889,7 +886,7 @@ VIEWS.buyurtmalar = async function (V, p, q) {
     '<input type="date" id="dsana" value="' + sana + '"><a class="btn g sm" href="#/buyurtmalar?sana=' + kunQosh(sana, 1) + '" title="Keyingi kun">›</a>' +
     (sana !== bugun() || s ? '<a class="btn g sm" href="#/buyurtmalar">Bugun</a>' : '') + '</form>' +
     '<form class="srch" id="bq" style="min-width:250px"><input id="bqi" value="' + esc(s) + '" placeholder="Bemor ismi yoki telefon">' + ic('search') + '</form>';
-  var tl = [['hammasi', 'Hammasi'], ['jarayon', 'Jarayonda'], ['tayyor', 'Tayyor'], ['berildi', 'Berilgan'], ['qarz', 'Qarzi bor'], ['bekor', 'Bekor']];
+  var tl = [['hammasi', 'Hammasi'], ['jarayon', 'Jarayonda'], ['tayyor', 'Tayyor'], ['berildi', 'Berilgan'], ['bekor', 'Bekor']];
   var ko = rows.filter(FL[f]);
   V.innerHTML = sarlavha('Buyurtmalar', s ? 'Qidiruv: «' + esc(s) + '» — barcha kunlar' : esc(sanaF(sana)), nav) +
     '<div class="flt">' + tl.map(function (t) {
@@ -900,7 +897,7 @@ VIEWS.buyurtmalar = async function (V, p, q) {
       return '<tr class="cl" data-href="#/b/' + r.id + '"><td><span class="nr">' + r.raqam + '</span></td><td class="muted n">' + esc(s ? r.sana : r.vaqt) + '</td>' +
         '<td><b>' + esc(r.fio) + '</b><br><span class="muted sm">' + esc(telf(r.telefon)) + '</span></td>' +
         '<td>' + chiplar(r) + '<span class="muted sm">' + esc(String(r.nomlar || '').slice(0, 80)) + '</span></td>' +
-        '<td class="right n"><b>' + pul(r.net) + '</b>' + (r.qarz > 0 ? '<br><span class="qarz sm">qarz ' + pul(r.qarz) + '</span>' : '') + '</td><td>' + holat(r) + '</td></tr>';
+        '<td class="right n"><b>' + pul(r.net) + '</b>' + (r.qarz > 0 ? '<br><span class="qarz sm">to\'lanmagan ' + pul(r.qarz) + '</span>' : '') + '</td><td>' + holat(r) + '</td></tr>';
     }).join('') : '<tr><td colspan="6">' + bosh(s ? 'Hech narsa topilmadi' : 'Bu kunda buyurtma yo\'q', 'list') + '</td></tr>') +
     '</tbody></table></div></div>';
   $('#dsana').addEventListener('change', function () { if (this.value) location.hash = '#/buyurtmalar?sana=' + this.value; });
@@ -991,7 +988,7 @@ VIEWS.b = async function (V, p, q) {
     h += '<div><div class="card" id="tolovk"><h2>Hisob</h2>' +
       '<div class="kv"><span>Jami</span><b>' + pul(b.jami) + '</b></div><div class="kv"><span>Chegirma</span><b>' + pul(b.chegirma) + '</b></div>' +
       '<div class="kv"><span>To\'lanishi kerak</span><b>' + pul(b.net) + '</b></div><div class="kv"><span>To\'landi</span><b class="yaxshi">' + pul(b.tolangan) + '</b></div>' +
-      '<div class="kv big"><span>' + (b.qarz > 0 ? 'Qarz' : (b.qarz < 0 ? 'Ortiqcha' : 'Holat')) + '</span>' +
+      '<div class="kv big"><span>' + (b.qarz > 0 ? 'To\'lanishi kerak' : (b.qarz < 0 ? 'Ortiqcha' : 'Holat')) + '</span>' +
         (b.qarz > 0 ? '<b class="qarz">' + pul(b.qarz) + ' so\'m</b>' : (b.qarz < 0 ? '<b class="qarz">' + pul(-b.qarz) + ' so\'m</b>' : (b.bekor ? '<b>—</b>' : '<b class="yaxshi">To\'liq to\'langan ✓</b>'))) + '</div>' +
       (Q && b.qarz > 0 ? '<form id="tf" style="margin-top:12px">' + turiSeg('pt') +
         '<div class="payrow" style="margin-top:10px"><input id="tsum" class="pulinp" inputmode="numeric" value="' + pul(b.qarz) + '"><button class="ok auto">' + ic('check', 16) + ' To\'lov olish</button></div></form>' : '') +
@@ -1034,7 +1031,7 @@ VIEWS.b = async function (V, p, q) {
     info.hidden = !n;
     info.className = 'warn' + (ortiq > 0 ? ' r' : '');
     info.innerHTML = n ? (n + ' ta tekshiruv, ' + pul(S) + " so'm. Yangi summa: <b>" + pul(net) + " so'm</b>. " +
-      (ortiq > 0 ? 'Bemorga <b>' + pul(ortiq) + " so'm</b> qaytariladi." : (net - b.tolangan > 0 ? 'Qolgan qarz: ' + pul(net - b.tolangan) + " so'm." : '')) +
+      (ortiq > 0 ? 'Bemorga <b>' + pul(ortiq) + " so'm</b> qaytariladi." : (net - b.tolangan > 0 ? 'Yana to\'lanadi: ' + pul(net - b.tolangan) + " so'm." : '')) +
       (n === D.items.length ? ' Buyurtma to\'liq bekor bo\'ladi.' : '')) : '';
     return { n: n, ortiq: ortiq };
   }
@@ -1132,7 +1129,7 @@ async function chekChop(id) {
     '<hr><table>' + qator('lab', 'LABORATORIYA') + qator('utt', 'UTT') + '</table>' +
     '<hr><table><tr><td>Jami</td><td class="r">' + pul(b.jami) + '</td></tr>' + (b.chegirma ? '<tr><td>Chegirma</td><td class="r">-' + pul(b.chegirma) + '</td></tr>' : '') +
     '<tr class="big"><td>To\'lanadi</td><td class="r">' + pul(b.net) + ' so\'m</td></tr><tr><td>To\'landi</td><td class="r">' + pul(b.tolangan) + '</td></tr>' +
-    (b.qarz > 0 ? '<tr class="big"><td>QARZ</td><td class="r">' + pul(b.qarz) + '</td></tr>' : '') + '</table>' +
+    (b.qarz > 0 ? '<tr class="big"><td>TO\'LANMAGAN</td><td class="r">' + pul(b.qarz) + '</td></tr>' : '') + '</table>' +
     '<hr><div class="c sm">' + (k.chek_izoh ? esc(k.chek_izoh).replace(/\n/g, '<br>') : 'Natijani olishda ushbu chekni ko\'rsating.<br>Sog\'ligingiz uchun rahmat!') + '</div></body></html>');
 }
 
@@ -1210,7 +1207,7 @@ function navbat(bolim) {
             (r.qarz > 0 ? '<span class="tag r">to\'lanmagan</span>' : '') + '</div>' +
             '<div class="chips">' + (r.ishlar || []).map(function (i) { return '<span class="chip ' + (i.holat === 'tayyor' ? 'ok' : '') + '">' + esc(i.nom) + '</span>'; }).join('') + '</div>' +
             '<div class="row"><a class="btn ' + bolim + '" href="#/natija/' + r.id + '/' + bolim + '">' + ic('edit', 16) + ' ' + (k === 'tayyor' ? "Ko'rish / tuzatish" : 'Natijani kiritish') + '</a>' +
-            (ME.admin && k !== 'tayyor' ? '<a class="btn g auto" title="Faqat administrator" href="#/b/' + r.id + '?otkaz=1">' + ic('undo', 16) + ' Otkaz</a>' : '') + '</div></div>';
+            (huquq('qabul') && k !== 'tayyor' ? '<a class="btn g auto" title="Otkaz" href="#/b/' + r.id + '?otkaz=1">' + ic('undo', 16) + ' Otkaz</a>' : '') + '</div></div>';
         }).join('') + '</div>' : '<div class="card">' + bosh(k === 'tayyor' ? "Oxirgi 7 kunda tayyor natija yo'q" : "Hozircha kutayotgan bemor yo'q. Yangi bemor kelsa shu yerda chiqadi.") + '</div>');
       ME.nav = ME.nav || {}; ME.nav[bolim] = d.soni_kut; badgeYangila();
     }
@@ -1230,7 +1227,7 @@ VIEWS.natija = async function (V, p) {
   if (!d.items.length) { V.innerHTML = xatoBlok("Bu buyurtmada bu bo'lim tekshiruvi yo'q."); return; }
   V.innerHTML = sarlavha(esc(b.fio),
       '№ ' + b.raqam + ' · ' + esc(sanaF(b.sana)) + (b.tug_yil ? ' · ' + yosh(b.tug_yil) + ' yosh' : '') + (b.jins ? ' · ' + jinsN(b.jins) : '') + (b.shifokor ? " · yo'llagan: " + esc(b.shifokor) : ''),
-      '<a class="btn g" href="#/b/' + b.id + '">' + ic('list', 16) + ' Buyurtma</a>' + (ME.admin && !b.bekor ? ' <a class="btn g" href="#/b/' + b.id + '?otkaz=1">' + ic('undo', 16) + ' Otkaz</a>' : ''),
+      '<a class="btn g" href="#/b/' + b.id + '">' + ic('list', 16) + ' Buyurtma</a>' + (huquq('qabul') && !b.bekor && b.tayyor < b.soni ? ' <a class="btn g" href="#/b/' + b.id + '?otkaz=1">' + ic('undo', 16) + ' Otkaz</a>' : ''),
       '<a href="#/' + bolim + '">' + (bolim === 'lab' ? 'Laboratoriya' : 'UTT') + '</a> / № ' + b.raqam) +
     (b.bekor ? '<div class="next r"><div class="ni">' + ic('x', 22) + '</div><div class="nt"><b>Buyurtma bekor qilingan.</b> Natija kiritilmaydi.</div></div>' : '') +
     (b.qarz > 0 ? '<div class="msg ogoh">' + ic('alert') + '<span>Bemor hali to\'liq to\'lamagan (' + pul(b.qarz) + ' so\'m). Natijani kiritavering — qabulxona to\'lovdan keyin beradi.</span></div>' : '') +
@@ -1328,7 +1325,7 @@ VIEWS.bemor = async function (V, p) {
         (b.jins ? ' · ' + jinsN(b.jins) : '') + (b.manzil ? ' · ' + esc(b.manzil) : '') + " · ro'yxatga olingan: " + esc(sanaF(b.royxat_sana)),
       huquq('qabul') ? '<a class="btn" href="#/qabul?bemor=' + b.id + '">' + ic('plus', 16) + ' Yangi qabul</a>' : '',
       '<a href="#/bemorlar">Bemorlar</a> / ' + esc(b.fio)) +
-    (b.qarz > 0 && huquq('qabul') ? '<div class="msg xato">' + ic('alert') + '<span>Bemorning to\'lanmagan qarzi: <b>' + pul(b.qarz) + ' so\'m</b></span></div>' : '') +
+    (b.qarz > 0 && huquq('qabul') ? '<div class="msg xato">' + ic('alert') + '<span>Bemorning to\'lanmagan summasi: <b>' + pul(b.qarz) + ' so\'m</b></span></div>' : '') +
     '<div class="cols"><div class="card"><h2>Tashriflar tarixi</h2>' + (d.rows.length ? d.rows.map(function (r) {
       return '<div class="lrow"><span class="nr">' + r.raqam + '</span><div class="grow"><b>' + esc(sanaF(r.sana)) + ', ' + esc(r.vaqt) + '</b><span>' + esc(r.nomlar) + '</span></div>' +
         holat(r) + qarzTag(r) + '<a class="btn g sm" href="#/b/' + r.id + '">Ochish</a></div>';
@@ -1627,8 +1624,8 @@ VIEWS.mening = async function (V, p, q) {
 /* ---------- hisobotlar (administrator) ---------- */
 var HTUR = [
   ['umumiy', 'Asosiy hisobot', 'chart'], ['ulush', 'Foizlar (kim qancha oladi)', 'wallet'], ['batafsil', 'Batafsil ▾', 'list'], ['foyda', 'Foyda', 'trend'], ['qabullar', 'Qabullar', 'users'], ['xizmatlar', 'Tekshiruvlar', 'flask'],
-  ['bolimlar', 'Bo\'limlar', 'tag'], ['kassirlar', 'Kassirlar', 'cash'], ['otkazlar', 'Otkazlar', 'undo'], ['qarzdorlar', 'Qarzdorlar', 'wallet'],
-  ['qarz_tolovlar', 'Qarz to\'lovlari', 'receipt'], ['kirimlar', 'Reagent kirimi', 'truck'], ['sarf', 'Reagent sarfi', 'minus'],
+  ['bolimlar', 'Bo\'limlar', 'tag'], ['kassirlar', 'Kassirlar', 'cash'], ['otkazlar', 'Otkazlar', 'undo'],
+  ['kirimlar', 'Reagent kirimi', 'truck'], ['sarf', 'Reagent sarfi', 'minus'],
   ['kam_qolgan', 'Buyurtma ro\'yxati', 'box'], ['muddat', 'Muddati yaqin', 'clock'], ['audit', 'Audit jurnali', 'shield']];
 var BOLIMN = { lab: 'Laboratoriya', utt: 'UTT' };
 var HKODN = { bekor: 'Bekor', berildi: 'Berilgan', tayyor: 'Tayyor', jarayon: 'Jarayonda' };
@@ -1767,8 +1764,9 @@ VIEWS.hisobot = async function (V, p, q) {
   $('#hpdf').onclick = function () { toast('Chop etish oynasida «Printer» o\'rniga «PDF sifatida saqlash»ni tanlang.', 'ogoh'); setTimeout(chop, 400); };
 };
 
-async function hisobotUlush(V, b, e) {
-  var h = await rpc('hisobot', { p_b: b, p_e: e });
+VIEWS.foizlar = async function (V, p, q) { var dv = davrOl(q); return hisobotUlush(V, dv[0], dv[1], true); };
+async function hisobotUlush(V, b, e, qab) {
+  var h = await rpc('foizlar', { p_b: b, p_e: e }), yol = qab ? 'foizlar' : 'hisobot?tur=ulush';
   var xf = h.xodimlar.filter(function (x) { return x.soni > 0 || x.qoldiq > 0; }), sf = h.shifokorlar;
   var yig = function (a, k) { return a.reduce(function (t, x) { return t + Number(x[k] || 0); }, 0); };
   var davr = esc(sanaF(b)) + (b === e ? '' : ' — ' + esc(sanaF(e)));
@@ -1777,13 +1775,13 @@ async function hisobotUlush(V, b, e) {
   };
   var korBtn = function (tur, id) { return '<button type="button" class="g sm auto" data-kor="' + tur + '" data-id="' + esc(id) + '">' + ic('list', 15) + ' Ro\'yxat</button>'; };
   V.innerHTML = sarlavha('Foizlar — kim qancha oladi', davr, '<span class="np"><button type="button" class="g" onclick="window.print()">' + ic('printer', 16) + ' Chop / PDF</button></span>') +
-    hisobotTablar('ulush', b, e) + davrForma('hisobot?tur=ulush', b, e) +
+    (qab ? '' : hisobotTablar('ulush', b, e)) + davrForma(yol, b, e) +
     '<div class="stats"><div class="st utt"><div class="si">' + ic('wave', 22) + '</div><div><b>' + pul(yig(xf, 'ulush')) + '</b><span>UTT shifokori / laborant — shu davrdagi ishidan</span></div></div>' +
     '<div class="st lab"><div class="si">' + ic('steth', 22) + '</div><div><b>' + pul(yig(sf, 'ulush')) + '</b><span>Yo\'llagan shifokorlar — shu davrda yuborgan bemorlaridan</span></div></div>' +
     '<div class="st wa"><div class="si">' + ic('alert', 22) + '</div><div><b>' + pul(yig(xf, 'qoldiq') + yig(sf, 'qoldiq')) + '</b><span>Hozir berilishi kerak (hali berilmagan, hammasi)</span></div></div></div>' +
 
     '<div class="card"><h2>' + ic('wave') + ' 1. UTT shifokori va laborantlar — o\'zi bajargan tekshiruvdan</h2>' +
-    '<p class="muted sm" style="margin-top:-6px">Natijani «Tayyor» qilgan xodim o\'sha tekshiruv narxidan o\'z foizini oladi. Foizni Sozlamalar → Xodimlar va foizlar da qo\'yasiz.</p>' +
+    '<p class="muted sm" style="margin-top:-6px">Natijani «Tayyor» qilgan xodim o\'sha tekshiruv narxidan o\'z foizini oladi. Foizni administrator Sozlamalar → Xodimlar va foizlar da qo\'yadi.</p>' +
     (xf.length ? '<div class="tw"><table><thead><tr><th>Xodim</th><th>Tekshiruv</th><th class="right">Summasi</th><th class="right">Shu davrda oladi</th><th class="right">Hozir berish kerak</th><th></th></tr></thead><tbody>' +
       xf.map(function (x) {
         return '<tr><td><b>' + esc(x.ism) + '</b><br><span class="muted sm">UTT ' + Number(x.utt_foiz) + '% · lab ' + Number(x.lab_foiz) + '%</span></td><td>' + x.soni + ' ta</td>' +
@@ -1794,7 +1792,7 @@ async function hisobotUlush(V, b, e) {
       '</b></td><td class="right n"><b>' + pul(yig(xf, 'qoldiq')) + '</b></td><td></td></tr></tfoot></table></div>' : bosh("Bu davrda foizli xodim bajargan ish yo'q.", 'wave')) + '</div>' +
 
     '<div class="card"><h2>' + ic('steth') + ' 2. Yo\'llagan shifokorlar — yuborgan bemorlaridan</h2>' +
-    '<p class="muted sm" style="margin-top:-6px">Qabulda «Yo\'llagan shifokor» tanlangan bemorlar. Foizni Sozlamalar → Yo\'llovchi shifokorlar da qo\'yasiz.</p>' +
+    '<p class="muted sm" style="margin-top:-6px">Qabulda «Yo\'llagan shifokor» tanlangan bemorlar. Foizni administrator Sozlamalar → Yo\'llovchi shifokorlar da qo\'yadi.</p>' +
     (sf.length ? '<div class="tw"><table><thead><tr><th>Shifokor</th><th>Bemor</th><th class="right">Lab</th><th class="right">UTT</th><th class="right">Shu davrda oladi</th><th class="right">Hozir berish kerak</th><th></th></tr></thead><tbody>' +
       sf.map(function (x) {
         return '<tr><td><b>' + esc(x.fio) + '</b><br><span class="muted sm">lab ' + Number(x.lab_foiz) + '% · UTT ' + Number(x.utt_foiz) + '%</span></td><td>' + x.buyurtma + ' ta</td>' +
@@ -1805,8 +1803,8 @@ async function hisobotUlush(V, b, e) {
       '</td><td class="right n"><b>' + pul(yig(sf, 'ulush')) + '</b></td><td class="right n"><b>' + pul(yig(sf, 'qoldiq')) + '</b></td><td></td></tr></tfoot></table></div>' :
       bosh("Bu davrda yo'llanma bilan kelgan bemor yo'q.", 'steth')) + '</div>' +
     '<div class="msg info np">' + ic('help') + '<span><b>Shu davrda oladi</b> — tanlangan kunlardagi ishlar uchun. <b>Hozir berish kerak</b> — bemor to\'lagan ishlar uchun, ' +
-      'oldin berilgan pullar ayirilgan holda (sanadan qat\'i nazar). «Berish» bosilsa pul xarajatga yoziladi.</span></div>';
-  davrBogla(V, 'hisobot?tur=ulush');
+      'oldin berilgan pullar ayirilgan holda (sanadan qat\'i nazar). «Berish» bosilsa pul xarajatga yoziladi, naqd bo\'lsa kassangizdan ayriladi.</span></div>';
+  davrBogla(V, yol);
   $$('[data-kor]', V).forEach(function (bt) {
     bt.onclick = function () {
       var tr = $('[data-tf="' + bt.dataset.kor + bt.dataset.id + '"]', V);
@@ -1864,14 +1862,14 @@ async function hisobotUmumiy(V, b, e) {
       '<div class="st ok"><div class="si">' + ic('cash', 22) + '</div><div><b>' + pul(keldi) + '</b><span>1. Keldi (tushum)</span></div></div>' +
       '<div class="st er"><div class="si">' + ic('receipt', 22) + '</div><div><b>' + pul(ketdi) + '</b><span>2. Ketdi (xarajatlar)</span></div></div>' +
       '<div class="st"><div class="si">' + ic('wallet', 22) + '</div><div><b class="' + (keldi - ketdi < 0 ? 'qarz' : '') + '">' + pul(keldi - ketdi) + '</b><span>3. Qoldi (keldi − ketdi)</span></div></div>' +
-      '<div class="st wa"><div class="si">' + ic('trend', 22) + '</div><div><b class="' + (f.foyda < 0 ? 'qarz' : '') + '">' + pul(f.foyda) + '</b><span>4. Sof foyda (foizlar ayirilgan, bemor qarzlari ham hisobda)</span></div></div>' +
+      '<div class="st wa"><div class="si">' + ic('trend', 22) + '</div><div><b class="' + (f.foyda < 0 ? 'qarz' : '') + '">' + pul(f.foyda) + '</b><span>4. Sof foyda (foizlar va xarajatlar ayirilgan)</span></div></div>' +
     '</div>' +
     '<div class="cols eq"><div class="card"><h2>' + ic('cash') + ' 1. Qancha pul keldi</h2>' +
       '<div class="kv"><span>Naqd</span><b>' + pul(h.naqd) + '</b></div><div class="kv"><span>Karta</span><b>' + pul(h.karta) + '</b></div>' +
       '<div class="kv"><span>O\'tkazma</span><b>' + pul(h.otkazma || 0) + '</b></div><div class="kv tot"><span>Jami keldi</span><b>' + pul(keldi) + '</b></div>' +
       '<div class="kv"><span>Bemorlar</span><b>' + h.bemor + ' ta (' + h.yangi + ' yangi)</b></div>' +
       (h.chegirma ? '<div class="kv"><span>Berilgan chegirma</span><b>' + pul(h.chegirma) + '</b></div>' : '') +
-      (h.qarz ? '<div class="kv"><span>Bemorlarning hozirgi qarzi</span><b class="qarz">' + pul(h.qarz) + '</b></div>' : '') + '</div>' +
+      '</div>' +
     '<div class="card"><h2>' + ic('receipt') + ' 2. Pul nimalarga ketdi</h2>' + ((h.xkat || []).length ? h.xkat.map(function (x) {
         return '<div class="kv"><span>' + esc(x.kat) + ' <span class="muted sm">(' + x.soni + ')</span></span><b>' + pul(x.jami) + '</b></div>';
       }).join('') + '<div class="kv tot"><span>Jami ketdi</span><b>' + pul(ketdi) + '</b></div>' : bosh("Bu davrda xarajat yo'q", 'receipt')) +
@@ -2218,7 +2216,8 @@ VIEWS.sozlamalar = async function (V, p) {
         '<button class="g sm">Saqlash</button></form>' +
         '<a class="btn g sm" href="#/xodim/' + u.id + '">' + ic('wallet', 14) + ' Foizlar</a>' +
         '<button type="button" class="g sm" data-pb="' + u.id + '" data-nom="' + esc(u.ism || u.email) + '">' + ic('key', 14) + ' Parol berish</button>' +
-        (men ? '' : '<button type="button" class="' + (u.faol ? 'rg' : 'ok') + ' sm" data-xf="' + u.id + '" data-f="' + (u.faol ? '0' : '1') + '">' + (u.faol ? "O'chirish" : 'Faollashtirish') + '</button>') + '</div>';
+        (men ? '' : (u.faol ? '' : '<button type="button" class="ok sm" data-xf="' + u.id + '" data-f="1">Faollashtirish</button>') +
+          '<button type="button" class="rg sm" data-xd="' + u.id + '" data-nom="' + esc(u.ism || u.email) + '">' + ic('trash', 14) + " O'chirish</button>") + '</div>';
     }).join('');
     h += '<h2 style="margin-top:22px">Yangi xodim qo\'shish</h2><form id="yxf"><div class="row">' +
       '<input name="ism" placeholder="Ismi (masalan: Gulnora opa)"><input name="email" type="email" placeholder="Email (masalan: gulnora@gmail.com)">' +
@@ -2263,7 +2262,7 @@ VIEWS.sozlamalar = async function (V, p) {
       return '<label class="qd"><input type="checkbox" name="' + nom + '"' + (s[nom] !== '0' ? ' checked' : '') + '><span><b>' + matn + '</b><small>' + izoh + '</small></span></label>';
     };
     h += '<div class="card" style="max-width:760px"><form id="qf"><h2>Qabulxona uchun qoidalar</h2>' +
-      qd('qarzga_qabul', 'Qarzga (to\'liq to\'lamasdan) qabul qilish mumkin', "O'chirilsa — qabulxona faqat to'liq to'lov bilan qabul qiladi. Administratorga cheklov yo'q.") +
+      '<p class="muted sm">Qarzga ishlanmaydi: bemor faqat to\'liq to\'lov bilan qabul qilinadi.</p>' +
       '<label>Qabulxona bera oladigan eng katta chegirma (%)</label><input name="max_chegirma" type="number" min="0" max="100" value="' + esc(s.max_chegirma || '10') + '" style="max-width:120px">' +
       '<h2 style="margin-top:22px">Ombor va zaxira</h2>' +
       '<label>Reagent yaroqlilik muddati necha kun qolganda ogohlantirsin</label><input name="ombor_ogoh_kun" type="number" min="1" max="365" value="' + esc(s.ombor_ogoh_kun || '30') + '" style="max-width:120px">' +
@@ -2355,6 +2354,12 @@ function sozlamaBogla(V, tab, d) {
       jim(bajar(b, async function () { await rpc('xodim_saqla', { p: { id: b.dataset.xf, faol: yoq } }); await qayta(); }, yoq ? 'Faollashtirildi.' : "O'chirildi."));
     };
   });
+  $$('[data-xd]', V).forEach(function (b) {
+    b.onclick = function () {
+      if (!confirm(b.dataset.nom + " butunlay o'chirilsinmi?\n\nHisobi o'chadi, tizimga kira olmaydi. Berilmagan foizi hisobdan chiqadi.\nTarixdagi to'lov va natijalarda ismi qoladi.\nBu amalni ortga qaytarib bo'lmaydi.")) return;
+      jim(bajar(b, async function () { await rpc('xodim_ochir', { p_id: b.dataset.xd }); await qayta(); }, "Xodim butunlay o'chirildi."));
+    };
+  });
   $$('[data-pb]', V).forEach(function (b) {
     b.onclick = function () {
       var pr = prompt(b.dataset.nom + ' uchun vaqtinchalik parol (kamida 6 belgi).\nXodim kirgach o\'zi yangisini o\'rnatadi:', '');
@@ -2432,7 +2437,7 @@ function sozlamaBogla(V, tab, d) {
   if (qf) qf.addEventListener('submit', function (e) {
     e.preventDefault();
     jim(bajar($('button', qf), async function () {
-      await rpc('sozlama_saqla', { p: { qarzga_qabul: qf.qarzga_qabul.checked ? '1' : '0',
+      await rpc('sozlama_saqla', { p: {
         auto_zaxira: qf.auto_zaxira.checked ? '1' : '0', max_chegirma: qf.max_chegirma.value, ombor_ogoh_kun: qf.ombor_ogoh_kun.value } });
       ME = await rpc('men'); qobiq(); await yonalish();
     }, 'Qoidalar saqlandi.'));
@@ -2660,7 +2665,7 @@ VIEWS.yordam = async function (V) {
     qs(1, '«Yangi qabul» (yoki F2 tugmasi)', "Bemorning ismi yoki telefonini yozing. Ro'yxatda chiqsa — ustiga bosing. Chiqmasa — pastda familiya-ism va telefonni yozing.") +
     qs(2, 'Tahlil va UTT ni bosing', "Kerakli kartochkalarni bosing — o'ng tomonda hisob o'zi chiqadi. Noto'g'ri bosilsa, yana bir marta bossangiz olib tashlanadi.") +
     qs(3, 'Pulni oling → «Saqlash va chek»', 'Naqd yoki karta tanlang. Chek o\'zi chiqadi. Bemorga <b>navbat raqamini</b> ayting.') +
-    qs(4, "Natija tayyor bo'lsa", "Bosh sahifada «Natijasi tayyor» ro'yxatida chiqadi. Ochib, «Chop etish» → bemorga bering → «Bemorga berildi ✓». Qarzi bo'lsa — avval to'lovni oling.") +
+    qs(4, "Natija tayyor bo'lsa", "Bosh sahifada «Natijasi tayyor» ro'yxatida chiqadi. Ochib, «Chop etish» → bemorga bering → «Bemorga berildi ✓». ") +
     qs(5, 'Kun oxirida', '«Kassa» → kassadagi naqd pulni sanang → yozing → «Kassani topshirish».') + '</div>' +
     '<div><div class="card"><h2>Laborant va UTT shifokori</h2>' +
     qs(1, '«Laboratoriya» yoki «UTT» bo\'limi', "Kutayotgan bemorlar navbat raqami bilan chiqadi. Ro'yxat o'zi yangilanadi.") +
