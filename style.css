@@ -457,3 +457,18 @@ details.shd>summary{padding:9px 0}
 tr.tf>td{background:var(--ln2);padding:8px 10px}
 table.ich{width:100%;font-size:13.5px;background:var(--card);border-radius:var(--r2)}
 table.ich th,table.ich td{padding:6px 8px}
+
+/* v3.5 — logo, ilova, oddiy hisobot */
+.brand img.logo{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 6px 16px -6px rgba(224,21,124,.55);background:#fe178b}
+.llogo{height:46px;width:auto}
+#side .orn{width:100%;justify-content:center;margin:-6px 0 12px}
+.stats.s4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.stats.s4{grid-template-columns:1fr 1fr}}
+.kv.tot{border-top:1.5px solid var(--ln);margin-top:4px;padding-top:9px}
+.kv.tot span{color:var(--ink);font-weight:700}
+h3.hh{font-size:14.5px;margin:4px 0 6px;padding:6px 10px;border-radius:8px;display:flex;justify-content:space-between}
+h3.hh span{font-weight:600;font-size:13px}
+h3.hh.lab{background:var(--labl,#e7f6f4);color:var(--labd,#0a6b60)}
+h3.hh.utt{background:var(--uttl);color:var(--uttd)}
+.htab a.bt{border-style:dashed}
+.htab .hsep{flex:0 0 1px;background:var(--ln);margin:4px 4px}
