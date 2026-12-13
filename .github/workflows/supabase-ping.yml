@@ -1,0 +1,20 @@
+name: Supabase uxlamasin
+
+on:
+  schedule:
+    - cron: '17 3 */2 * *'   # har 2 kunda, Toshkent vaqti bilan 08:17 atrofida
+  workflow_dispatch:          # qo'lda sinab ko'rish uchun «Run workflow» tugmasi
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase'ga so'rov yuborish
+        run: |
+          ol() { grep -E "$1 *:" config.js | head -1 | sed -E "s/.*$1[^\"']*[\"']([^\"']+)[\"'].*/\1/"; }
+          URL=$(ol SUPABASE_URL); KEY=$(ol SUPABASE_ANON_KEY)
+          echo "Manzil: $URL"
+          curl -fsS --retry 3 --retry-delay 20 -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
