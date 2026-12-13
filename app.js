@@ -321,7 +321,6 @@ function qobiq() {
         (huquq('lab') ? navLink('#/lab', 'flask', 'Laboratoriya', ME.nav && ME.nav.lab) : '') +
         (huquq('utt') ? navLink('#/utt', 'wave', 'UTT', ME.nav && ME.nav.utt) : '') +
         navLink('#/bemorlar', 'users', 'Bemorlar') +
-        navLink('#/ombor', 'box', 'Ombor (reagentlar)', ME.nav && ME.nav.ombor) +
         (huquq('qabul') ? '<div class="gl">Pul</div>' + navLink('#/kassa', 'cash', 'Kassa') + navLink('#/foizlar', 'wallet', 'Foizlarni berish') : '') +
         (foizli ? navLink('#/mening', 'wallet', 'Mening ulushim') : '') +
         (huquq('admin') ? '<div class="gl">Boshqaruv</div>' + navLink('#/hisobot', 'chart', 'Hisobotlar') + navLink('#/maosh', 'wallet', 'Xodimlar oyligi') + navLink('#/xarajatlar', 'receipt', 'Xarajatlar') +
@@ -351,13 +350,13 @@ function navYangila() {
     var on = n === '#/' ? (h === '#/' || h === '') : (h === n || h.indexOf(n + '/') === 0 ||
       (n === '#/buyurtmalar' && h.indexOf('#/b/') === 0) || (n === '#/bemorlar' && h.indexOf('#/bemor/') === 0) ||
       (n === '#/lab' && /^#\/natija\/\d+\/lab/.test(h)) || (n === '#/utt' && /^#\/natija\/\d+\/utt/.test(h)) ||
-      (n === '#/sozlamalar' && /^#\/(xizmat|xodim)\//.test(h)) || (n === '#/ombor' && h.indexOf('#/kirim') === 0));
+      (n === '#/sozlamalar' && /^#\/(xizmat|xodim)\//.test(h)));
     a.classList.toggle('on', on);
   });
   document.body.classList.remove('menu');
 }
 function badgeYangila() {
-  ['lab', 'utt', 'ombor'].forEach(function (b) {
+  ['lab', 'utt'].forEach(function (b) {
     var a = $('#nav a[data-nav="#/' + b + '"]'); if (!a || !ME.nav) return;
     var em = $('.bdg', a), n = ME.nav[b];
     if (n && !em) { em = document.createElement('em'); em.className = 'bdg'; a.appendChild(em); }
@@ -399,7 +398,7 @@ function bemorTaklif(inp, tanlash) {
 /* ---------------- sahifalar yo'riqnomasi (router) ---------------- */
 var VIEWS = {};      // pastda to'ldiriladi
 var RUXSAT = { maosh: 'admin', qabul: 'qabul', kassa: 'qabul', qarzdorlar: 'qabul', foizlar: 'qabul', lab: 'lab', utt: 'utt', hisobot: 'admin', xarajatlar: 'admin',
-               sozlamalar: 'admin', xizmat: 'admin', xodim: 'admin', jurnal: 'admin', kirim: 'lab' };
+               sozlamalar: 'admin', xizmat: 'admin', xodim: 'admin', jurnal: 'admin' };
 
 async function yonalish() {
   if (!ME) return;
@@ -547,19 +546,6 @@ function klinikaInfo() { var k = ME.klinika || {}; return [k.manzil, k.telefon].
 
 /* ---------- bosh sahifa ---------- */
 var GRAFIK_KUN = 7;
-function omborOgoh(o) {
-  if (!o || (!o.kam.length && !o.muddat.length)) return '';
-  return '<div class="card"><div class="ch"><h2>' + ic('box') + ' Ombor: diqqat talab qiladi</h2><a class="sm" href="#/ombor">Omborga →</a></div>' +
-    o.kam.map(function (x) {
-      return '<div class="lrow"><span class="tag r">kam</span><div class="grow"><b>' + esc(x.nom) + '</b><span>eng kami: ' + Number(x.min) + ' ' + esc(x.birlik) +
-        '</span></div><b class="qarz">' + Number(x.qoldiq) + ' ' + esc(x.birlik) + '</b></div>';
-    }).join('') +
-    o.muddat.map(function (x) {
-      var o2 = x.muddat < bugun();
-      return '<div class="lrow"><span class="tag ' + (o2 ? 'r' : 'o') + '">' + (o2 ? 'muddati o\'tgan' : 'muddati yaqin') + '</span><div class="grow"><b>' + esc(x.nom) +
-        '</b><span>' + Number(x.qoldiq) + ' ' + esc(x.birlik) + '</span></div><b>' + esc(sanaF(x.muddat)) + '</b></div>';
-    }).join('') + '</div>';
-}
 VIEWS.bosh = async function (V) {
   async function chiz() {
     var d = await rpc('bosh_sahifa'), s = ME.soat;
@@ -586,7 +572,6 @@ VIEWS.bosh = async function (V) {
       h += '<div class="hero"><div class="ht"><h2>Bemor keldimi?</h2><p>Ismini yozing, tahlillarni bosib tanlang, pulni oling — tayyor.</p></div>' +
         '<a class="btn lg" href="#/qabul">' + ic('plus') + ' Yangi qabul <kbd>F2</kbd></a></div>';
     var faol = d.bugungi.filter(function (r) { return !r.bekor; }).length;
-    var om = d.ombor || { kam: [], muddat: [] };
 
     if (ME.admin && d.stat) {
       var st = d.stat, k = d.kassa;
@@ -597,7 +582,6 @@ VIEWS.bosh = async function (V) {
         '<a class="st lab" href="#/lab"><div class="si">' + ic('flask', 22) + '</div><div><b>' + d.kut.lab + ' / ' + d.kut.utt + '</b><span>Kutmoqda: lab / UTT</span></div></a>' +
         '<a class="st ok" href="#/buyurtmalar?f=tayyor"><div class="si">' + ic('check', 22) + '</div><div><b>' + d.tayyor.length + '</b><span>Natija tayyor, berilmagan</span></div></a>' +
         '<a class="st" href="#/bemorlar"><div class="si">' + ic('users', 22) + '</div><div><b>' + st.bemorlar + '</b><span>Jami bemorlar</span></div></a>' +
-        '<a class="st wa" href="#/ombor"><div class="si">' + ic('box', 22) + '</div><div><b>' + om.jami + '</b><span>Reagent · ' + om.kam_soni + ' ta kam · ' + om.muddat_soni + ' ta muddati yaqin</span></div></a>' +
         (st.otkaz_soni ? '<a class="st wa" href="#/hisobot?tur=otkazlar"><div class="si">' + ic('undo', 22) + '</div><div><b>' + pul(st.otkaz) + '</b><span>Bugun otkaz · ' + st.otkaz_soni + ' ta tekshiruv</span></div></a>' : '') +
         '</div>';
       var kun = d.kunlar.slice(-GRAFIK_KUN);
@@ -626,8 +610,7 @@ VIEWS.bosh = async function (V) {
         (huquq('lab') ? '<a class="st lab" href="#/lab"><div class="si">' + ic('flask', 22) + '</div><div><b>' + d.kut.lab + '</b><span>Laboratoriyada kutmoqda</span></div></a>' : '') +
         (huquq('utt') ? '<a class="st utt" href="#/utt"><div class="si">' + ic('wave', 22) + '</div><div><b>' + d.kut.utt + '</b><span>UTT da kutmoqda</span></div></a>' : '') +
         '<a class="st ok" href="#/buyurtmalar?f=tayyor"><div class="si">' + ic('check', 22) + '</div><div><b>' + d.tayyor.length + '</b><span>Natija tayyor, berilmagan</span></div></a>' +
-        (huquq('lab') && (om.kam_soni || om.muddat_soni) ? '<a class="st wa" href="#/ombor"><div class="si">' + ic('box', 22) + '</div><div><b>' + (om.kam_soni + om.muddat_soni) +
-          '</b><span>Reagent: kam qolgan / muddati yaqin</span></div></a>' : '') + '</div>';
+        '</div>';
     }
     h += '<div class="cols"><div class="card"><div class="ch"><h2>Bugungi qabullar</h2><a class="sm" href="#/buyurtmalar">Hammasi →</a></div>' +
       (d.bugungi.length ? '<div class="tw"><table><thead><tr><th>№</th><th>Bemor</th><th>Tekshiruv</th><th>Holat</th></tr></thead><tbody>' +
@@ -641,7 +624,7 @@ VIEWS.bosh = async function (V) {
           (r.sana !== bugun() ? esc(sanaF(r.sana)) + ' · ' : '') + '<a href="tel:' + esc(r.telefon) + '">' + esc(telf(r.telefon)) + '</a></span></div>' +
           qarzTag(r) + '<a class="btn g sm" href="#/b/' + r.id + '">Ochish</a></div>';
       }).join('') : bosh("Hozircha berilishi kerak bo'lgan natija yo'q")) + '</div>' +
-      (ME.admin || huquq('lab') || huquq('utt') ? omborOgoh(om) : '') + '</div></div>';
+      '</div></div>';
     V.innerHTML = h;
     $$('[data-kun]', V).forEach(function (b) { b.onclick = function () { GRAFIK_KUN = +b.dataset.kun; jim(chiz()); }; });
     $$('[data-chek]', V).forEach(function (b) { b.onclick = function () { jim(bajar(b, function () { return chekChop(+b.dataset.chek); })); }; });
@@ -1625,8 +1608,8 @@ VIEWS.mening = async function (V, p, q) {
 var HTUR = [
   ['umumiy', 'Asosiy hisobot', 'chart'], ['ulush', 'Foizlar (kim qancha oladi)', 'wallet'], ['batafsil', 'Batafsil ▾', 'list'], ['foyda', 'Foyda', 'trend'], ['qabullar', 'Qabullar', 'users'], ['xizmatlar', 'Tekshiruvlar', 'flask'],
   ['bolimlar', 'Bo\'limlar', 'tag'], ['kassirlar', 'Kassirlar', 'cash'], ['otkazlar', 'Otkazlar', 'undo'],
-  ['kirimlar', 'Reagent kirimi', 'truck'], ['sarf', 'Reagent sarfi', 'minus'],
-  ['kam_qolgan', 'Buyurtma ro\'yxati', 'box'], ['muddat', 'Muddati yaqin', 'clock'], ['audit', 'Audit jurnali', 'shield']];
+ 
+  ['audit', 'Audit jurnali', 'shield']];
 var BOLIMN = { lab: 'Laboratoriya', utt: 'UTT' };
 var HKODN = { bekor: 'Bekor', berildi: 'Berilgan', tayyor: 'Tayyor', jarayon: 'Jarayonda' };
 // ustun: [kalit, sarlavha, format, jamlansinmi]
@@ -1647,16 +1630,9 @@ var HUSTUN = {
     ['net', "To'lanadi", 'pul', 1], ['tolangan', "To'landi", 'pul', 1], ['qarz', 'Qarz', 'pul', 1]],
   qarz_tolovlar: [['sana', "To'lov sanasi", 'sana'], ['vaqt', 'Vaqt'], ['raqam', '№', 'nr'], ['b_sana', 'Qabul sanasi', 'sana'], ['fio', 'Bemor'], ['telefon', 'Telefon', 'tel'],
     ['summa', 'Summa', 'pul', 1], ['turi', 'Turi', 'turi'], ['kim_ism', 'Qabul qildi']],
-  kirimlar: [['sana', 'Sana', 'sana'], ['nom', 'Reagent'], ['miqdor', 'Miqdor', 'son'], ['birlik', 'Birlik'], ['narx', 'Narx', 'pul'], ['summa', 'Summa', 'pul', 1],
-    ['yetkazuvchi', 'Yetkazuvchi'], ['hujjat', 'Hujjat'], ['kim_ism', 'Kim']],
-  sarf: [['sana', 'Sana', 'sana'], ['vaqt', 'Vaqt'], ['nom', 'Reagent'], ['miqdor', 'Miqdor', 'son'], ['birlik', 'Birlik'], ['izoh', 'Izoh', 'uzun'], ['kim_ism', 'Kim']],
-  kam_qolgan: [['nom', 'Reagent'], ['kategoriya', 'Kategoriya'], ['qoldiq', 'Qoldiq', 'son'], ['min_qoldiq', 'Minimum', 'son'], ['sarf30', '30 kunlik sarf', 'son'],
-    ['kerak', 'Tavsiya: olish', 'son'], ['birlik', 'Birlik'], ['yetkazuvchi', 'Yetkazuvchi']],
-  muddat: [['nom', 'Reagent'], ['kategoriya', 'Kategoriya'], ['qoldiq', 'Qoldiq', 'son'], ['birlik', 'Birlik'], ['muddat', 'Yaroqlilik', 'sana'], ['kun', 'Qolgan kun', 'kun'],
-    ['qiymat', 'Qiymati', 'pul', 1]],
   audit: [['vaqt', 'Vaqt'], ['kim', 'Xodim'], ['amal', 'Amal'], ['tafsilot', 'Tafsilot', 'uzun']]
 };
-var HDAVRSIZ = { qarzdorlar: 1, kam_qolgan: 1, muddat: 1 };
+var HDAVRSIZ = { qarzdorlar: 1 };
 
 function hisobotTablar(tur, b, e) {
   var asos = tur === 'umumiy' || tur === 'ulush';
@@ -1687,16 +1663,12 @@ VIEWS.hisobot = async function (V, p, q) {
   var nom = HTUR.filter(function (t) { return t[0] === tur; })[0][1];
   var d = await rpc('hisobot_tur', { p_tur: tur, p_b: b, p_e: e });
   var rows = d.rows || [], cols = HUSTUN[tur];
-  if (tur === 'kam_qolgan') rows.forEach(function (r) {
-    r.kerak = Math.max(Math.ceil(Math.max(r.min_qoldiq * 2, r.sarf30) - r.qoldiq), 0);
-  });
   var jami = {};
   cols.forEach(function (c) { if (c[3]) jami[c[0]] = rows.reduce(function (s, r) { return s + (+r[c[0]] || 0); }, 0); });
   var davrMatn = HDAVRSIZ[tur] ? 'hozirgi holat' : sanaF(b) + ' — ' + sanaF(e);
   var link = function (r) {
     if (r.buyurtma_id) return '#/b/' + r.buyurtma_id;
     if ((tur === 'qabullar' || tur === 'qarzdorlar') && r.id) return '#/b/' + r.id;
-    if ((tur === 'kam_qolgan' || tur === 'muddat') && r.id) return '#/ombor/' + r.id;
     return '';
   };
   var jadval = function (matn) {
@@ -1738,7 +1710,6 @@ VIEWS.hisobot = async function (V, p, q) {
       '<button type="button" class="g" id="hchop">' + ic('printer', 16) + ' Chop</button></span>') +
     hisobotTablar(tur, b, e) + (HDAVRSIZ[tur] ? '' : davrForma('hisobot?tur=' + tur, b, e)) + kartalar +
     '<div class="card"><div class="tw">' + jadval(false) + '</div>' +
-    (tur === 'kam_qolgan' ? '<p class="muted sm">Tavsiya = (minimumning 2 baravari yoki 30 kunlik sarfdan kattasi) − qoldiq. Yetkazuvchiga shu ro\'yxatni chop etib bering.</p>' : '') +
     (tur === 'otkazlar' ? '<p class="muted sm">Bemor natija chiqmasidan oldin voz kechgan tekshiruvlar. «Butun buyurtma bekor» — administrator bekor qilganlari.</p>' : '') + '</div>';
   if (!HDAVRSIZ[tur]) davrBogla(V, 'hisobot?tur=' + tur);
   var fayl = 'hisobot_' + tur + (HDAVRSIZ[tur] ? '_' + bugun() : '_' + b + '_' + e);
@@ -1959,206 +1930,9 @@ VIEWS.jurnal = async function (V, p, q) {
 };
 
 /* =====================================================================
-   SAHIFALAR — 4-qism: reagentlar ombori, kirim
+   yordamchi
    ===================================================================== */
 function sonK(v) { return v == null || v === '' ? '' : String(Number(v)).replace('.', ','); }
-var OMBOR_FILTR = 'hammasi';
-
-VIEWS.ombor = async function (V, p, q) {
-  if (p[0]) return omborTarix(V, +p[0]);
-  var d = await rpc('ombor_royxat'), A = d.admin, rows = d.rows;
-  var faol = rows.filter(function (r) { return r.faol; });
-  var kamN = faol.filter(function (r) { return r.kam; }).length, mudN = faol.filter(function (r) { return r.yaqin || r.tugagan; }).length;
-  var tahrir = null;
-  V.innerHTML = sarlavha('Ombor — reagentlar va sarf materiallari', faol.length + ' ta pozitsiya',
-      '<span class="np">' + (d.kirim ? '<a class="btn" href="#/kirim">' + ic('truck', 16) + ' Kirim</a> ' : '') +
-      (A ? '<button type="button" class="g" id="oyangi">' + ic('plus', 16) + ' Yangi pozitsiya</button> ' : '') +
-      '<button type="button" class="g" id="ocsv">' + ic('download', 16) + ' Excel</button></span>') +
-    '<div class="stats"><div class="st"><div class="si">' + ic('box', 22) + '</div><div><b>' + faol.length + '</b><span>Pozitsiya</span></div></div>' +
-    '<div class="st er"><div class="si">' + ic('alert', 22) + '</div><div><b>' + kamN + '</b><span>Kam qolgan</span></div></div>' +
-    '<div class="st wa"><div class="si">' + ic('clock', 22) + '</div><div><b>' + mudN + '</b><span>Muddati yaqin / o\'tgan (' + d.ogoh_kun + ' kun)</span></div></div>' +
-    (A ? '<div class="st ok"><div class="si">' + ic('cash', 22) + '</div><div><b>' + pul(d.qiymat) + '</b><span>Ombordagi qiymat</span></div></div>' : '') + '</div>' +
-    (A ? '<div class="card" id="ofk" hidden><h2 id="oft">Yangi pozitsiya</h2><form id="of"><div class="g3">' +
-      '<div><label>Nomi *</label><input name="nom" required></div>' +
-      '<div><label>Kategoriya</label><input name="kategoriya" list="okat" placeholder="Biokimyo, Gematologiya…"></div>' +
-      '<div><label>Birlik</label><input name="birlik" list="obir" placeholder="dona"></div>' +
-      '<div><label>Eng kam qoldiq (ogohlantirish)</label><input name="min_qoldiq" inputmode="decimal"></div>' +
-      '<div><label>Narxi (1 birlik, so\'m)</label><input name="narx" class="pulinp" inputmode="numeric"></div>' +
-      '<div><label>Yaroqlilik muddati</label><input name="muddat" type="date"></div>' +
-      '<div><label>Yetkazuvchi</label><input name="yetkazuvchi" list="oyet"></div>' +
-      '<div id="oqw" hidden><label>Hozirgi qoldiq (sanab to\'g\'rilash)</label><input name="qoldiq" inputmode="decimal"></div></div>' +
-      '<div class="row" style="margin-top:14px"><button class="auto">' + ic('check', 16) + ' Saqlash</button><button type="button" class="g auto" id="ofy">Yopish</button>' +
-      '<button type="button" class="rg auto" id="oarx" hidden>Arxivga olish</button></div>' +
-      '<p class="muted sm">Qoldiqni bu yerda o\'zgartirsangiz «tuzatish» sifatida jurnalga yoziladi. Yangi kelgan reagentni «Kirim» orqali kiriting.</p></form></div>' : '') +
-    '<datalist id="okat">' + d.kategoriyalar.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</datalist>' +
-    '<datalist id="obir"><option>dona</option><option>ml</option><option>l</option><option>g</option><option>quti</option><option>to\'plam</option><option>test</option><option>flakon</option></datalist>' +
-    '<datalist id="oyet">' + d.yetkazuvchilar.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</datalist>' +
-    '<div class="card"><div class="ofl np"><input id="oq" placeholder="Qidirish…" value="' + esc(q.get('q') || '') + '">' +
-    '<div class="pres">' + [['hammasi', 'Hammasi'], ['kam', 'Kam qolgan (' + kamN + ')'], ['muddat', 'Muddati (' + mudN + ')'], ['arxiv', 'Arxiv']].map(function (f) {
-      return '<button type="button" class="sm ' + (f[0] === OMBOR_FILTR ? '' : 'g') + '" data-of="' + f[0] + '">' + f[1] + '</button>';
-    }).join('') + '</div></div><div class="tw" id="otw"></div></div>';
-
-  function filtrla() {
-    var s = $('#oq').value.trim().toLowerCase();
-    return rows.filter(function (r) {
-      if (OMBOR_FILTR === 'arxiv' ? r.faol : !r.faol) return false;
-      if (OMBOR_FILTR === 'kam' && !r.kam) return false;
-      if (OMBOR_FILTR === 'muddat' && !(r.yaqin || r.tugagan)) return false;
-      return !s || (r.nom + ' ' + (r.kategoriya || '') + ' ' + (r.yetkazuvchi || '')).toLowerCase().indexOf(s) >= 0;
-    });
-  }
-  function jadval() {
-    var f = filtrla();
-    $('#otw').innerHTML = '<table><thead><tr><th>Nomi</th><th class="right">Qoldiq</th><th class="right">Eng kami</th><th class="right">30 kun sarf</th><th>Muddat</th>' +
-      (A ? '<th class="right">Narx</th>' : '') + '<th></th></tr></thead><tbody>' + (f.length ? f.map(function (r) {
-        return '<tr class="cl" data-href="#/ombor/' + r.id + '"><td><b>' + esc(r.nom) + '</b>' + (r.kategoriya ? '<br><span class="muted sm">' + esc(r.kategoriya) + '</span>' : '') + '</td>' +
-          '<td class="right n nowrap"><b class="' + (r.kam ? 'qarz' : '') + '">' + sonK(r.qoldiq) + '</b> ' + esc(r.birlik) + '</td><td class="right n muted">' + sonK(r.min) + '</td>' +
-          '<td class="right n muted">' + sonK(r.sarf30) + '</td><td class="nowrap">' + (r.muddat ? '<span class="tag ' + (r.tugagan ? 'r' : r.yaqin ? 'o' : 'y') + '">' + esc(sanaF(r.muddat)) + '</span>' : '<span class="muted">—</span>') + '</td>' +
-          (A ? '<td class="right n">' + pul(r.narx) + '</td>' : '') + '<td class="right nowrap">' +
-          (r.faol ? '<button type="button" class="g sm" data-sarf="' + r.id + '">' + ic('minus', 14) + ' Sarf</button>' : '') +
-          (A ? ' <button type="button" class="ib" data-tah="' + r.id + '" title="Tahrirlash">' + ic('edit', 16) + '</button>' : '') + '</td></tr>';
-      }).join('') : '<tr><td colspan="7">' + bosh(rows.length ? 'Topilmadi' : "Ombor bo'sh. «Kirim» orqali reagentlarni kiriting.", 'box') + '</td></tr>') + '</tbody></table>';
-    $$('[data-sarf]', V).forEach(function (b) {
-      b.onclick = function () {
-        var r = rows.filter(function (x) { return x.id === +b.dataset.sarf; })[0];
-        var m = prompt(r.nom + '\nQancha ishlatildi? (' + r.birlik + ', omborda ' + sonK(r.qoldiq) + ')', '1');
-        if (m == null || !m.trim()) return;
-        var iz = prompt('Izoh (ixtiyoriy): masalan, qaysi analizator yoki nima uchun', '');
-        if (iz == null) return;
-        jim(bajar(b, async function () { await rpc('ombor_sarf', { p_id: r.id, p_miqdor: m, p_izoh: iz }); await yonalish(); }, 'Sarf yozildi.'));
-      };
-    });
-    $$('[data-tah]', V).forEach(function (b) { b.onclick = function () { formaOch(rows.filter(function (x) { return x.id === +b.dataset.tah; })[0]); }; });
-  }
-  function formaOch(r) {
-    var k = $('#ofk'), f = $('#of'); tahrir = r || null;
-    k.hidden = false; f.reset();
-    $('#oft').textContent = r ? 'Tahrirlash: ' + r.nom : 'Yangi pozitsiya';
-    $('#oqw').hidden = !r; $('#oarx').hidden = !r;
-    if (r) {
-      f.nom.value = r.nom; f.kategoriya.value = r.kategoriya || ''; f.birlik.value = r.birlik || ''; f.min_qoldiq.value = sonK(r.min);
-      f.narx.value = r.narx ? pul(r.narx) : ''; f.muddat.value = r.muddat || ''; f.yetkazuvchi.value = r.yetkazuvchi || ''; f.qoldiq.value = sonK(r.qoldiq);
-      $('#oarx').textContent = r.faol ? 'Arxivga olish' : 'Arxivdan qaytarish';
-    }
-    k.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    f.nom.focus();
-  }
-  jadval();
-  $('#oq').addEventListener('input', jadval);
-  $$('[data-of]', V).forEach(function (b) {
-    b.onclick = function () {
-      OMBOR_FILTR = b.dataset.of;
-      $$('[data-of]', V).forEach(function (x) { x.classList.toggle('g', x !== b); });
-      jadval();
-    };
-  });
-  $('#ocsv').onclick = function () {
-    csvYukla('ombor_' + bugun() + '.csv', [['Nomi', 'Kategoriya', 'Qoldiq', 'Birlik', 'Eng kami', '30 kun sarf', 'Muddat', 'Yetkazuvchi'].concat(A ? ['Narx'] : [])].concat(
-      filtrla().map(function (r) { return [r.nom, r.kategoriya || '', r.qoldiq, r.birlik, r.min, r.sarf30, r.muddat || '', r.yetkazuvchi || ''].concat(A ? [r.narx] : []); })));
-  };
-  if (A) {
-    $('#oyangi').onclick = function () { formaOch(null); };
-    $('#ofy').onclick = function () { $('#ofk').hidden = true; };
-    $('#oarx').onclick = function () {
-      var r = tahrir; if (!r) return;
-      jim(bajar(this, async function () { await rpc('ombor_saqla', { p: { id: r.id, faol: !r.faol } }); await yonalish(); }, r.faol ? 'Arxivga olindi.' : 'Qaytarildi.'));
-    };
-    $('#of').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var f = this, pp = { nom: f.nom.value, kategoriya: f.kategoriya.value, birlik: f.birlik.value, min_qoldiq: f.min_qoldiq.value.replace(',', '.'),
-        narx: String(num(f.narx.value) || ''), muddat: f.muddat.value, yetkazuvchi: f.yetkazuvchi.value };
-      if (tahrir) { pp.id = tahrir.id; pp.qoldiq = f.qoldiq.value.trim(); }
-      jim(bajar($('button', f), async function () { await rpc('ombor_saqla', { p: pp }); await yonalish(); }, 'Saqlandi.'));
-    });
-  }
-};
-
-async function omborTarix(V, id) {
-  var d = await rpc('ombor_tarix', { p_id: id }), o = d.o;
-  if (!o) throw new Error('Topilmadi.');
-  var TN = { kirim: ['Kirim', 'y'], sarf: ['Sarf', 'o'], tuzatish: ['Tuzatish', 'r'] };
-  V.innerHTML = sarlavha(esc(o.nom), esc(o.kategoriya || 'Reagent') + (o.faol ? '' : ' · arxivda'), '', '<a href="#/ombor">Ombor</a> / ' + esc(o.nom)) +
-    '<div class="stats"><div class="st ' + (o.qoldiq <= o.min_qoldiq ? 'er' : 'ok') + '"><div class="si">' + ic('box', 22) + '</div><div><b>' + sonK(o.qoldiq) + ' ' + esc(o.birlik) +
-    '</b><span>Qoldiq (eng kami ' + sonK(o.min_qoldiq) + ')</span></div></div>' +
-    '<div class="st wa"><div class="si">' + ic('clock', 22) + '</div><div><b>' + (o.muddat ? esc(sanaF(o.muddat)) : '—') + '</b><span>Yaroqlilik muddati</span></div></div>' +
-    (o.narx != null ? '<div class="st"><div class="si">' + ic('cash', 22) + '</div><div><b>' + pul(o.narx) + '</b><span>1 ' + esc(o.birlik) + ' narxi · ' + esc(o.yetkazuvchi || '') + '</span></div></div>' : '') + '</div>' +
-    '<div class="card"><h2>Harakatlar tarixi</h2><div class="tw"><table><thead><tr><th>Sana</th><th>Turi</th><th class="right">Miqdor</th>' + (o.narx != null ? '<th class="right">Summa</th>' : '') +
-    '<th>Hujjat / yetkazuvchi</th><th>Izoh</th><th>Kim</th></tr></thead><tbody>' + (d.rows.length ? d.rows.map(function (r) {
-      var t = TN[r.tur] || [r.tur, ''];
-      return '<tr><td class="muted nowrap">' + esc(sanaF(r.sana)) + ' ' + esc(r.vaqt || '') + '</td><td><span class="tag ' + t[1] + '">' + t[0] + '</span></td>' +
-        '<td class="right n"><b>' + (r.miqdor > 0 ? '+' : '') + sonK(r.miqdor) + '</b></td>' + (o.narx != null ? '<td class="right n">' + (r.summa ? pul(r.summa) : '') + '</td>' : '') +
-        '<td class="sm">' + esc([r.hujjat, r.yetkazuvchi].filter(Boolean).join(' · ')) + '</td><td class="sm">' + esc(r.izoh || '') + '</td><td>' + esc(r.kim || '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7">' + bosh("Harakat yo'q", 'clock') + '</td></tr>') + '</tbody></table></div></div>' +
-    '<div class="row"><a class="btn g auto" href="#/ombor">Orqaga</a></div>';
-}
-
-/* ---------- kirim (yangi kelgan reagentlar) ---------- */
-VIEWS.kirim = async function (V) {
-  var d = await rpc('ombor_royxat'), A = d.admin;
-  var BY = {}; d.rows.forEach(function (r) { BY[r.nom.toLowerCase()] = r; });
-  var oxirgi = A ? await rpc('hisobot_tur', { p_tur: 'kirimlar', p_b: kunQosh(bugun(), -30), p_e: bugun() }) : null;
-  var qator = function () {
-    return '<tr><td><input class="kn" list="kirl" placeholder="Reagent nomi"></td><td><input class="km" inputmode="decimal" placeholder="0"></td>' +
-      '<td><input class="kb" list="obir" placeholder="dona" style="max-width:90px"></td><td><input class="kp pulinp" inputmode="numeric" placeholder="0"></td>' +
-      '<td><input class="kd" type="date"></td><td class="right n ks">0</td><td><button type="button" class="ib" data-del title="Olib tashlash" style="color:var(--mu2)">' + ic('trash', 15) + '</button></td></tr>';
-  };
-  V.innerHTML = sarlavha('Omborga kirim', 'Yetkazuvchidan kelgan reagentlar va sarf materiallari', '', '<a href="#/ombor">Ombor</a> / Kirim') +
-    '<div class="card"><div class="g3"><div><label style="margin-top:0">Yetkazuvchi</label><input id="kyet" list="oyet" placeholder="Firma nomi"></div>' +
-    '<div><label style="margin-top:0">Hujjat (nakladnoy) №</label><input id="khuj"></div><div><label style="margin-top:0">Izoh</label><input id="kiz"></div></div>' +
-    '<div class="tw" style="margin-top:14px"><table class="kirt"><thead><tr><th>Nomi</th><th style="width:110px">Miqdor</th><th style="width:100px">Birlik</th><th style="width:140px">Narx (1 birlik)</th>' +
-    '<th style="width:150px">Muddat</th><th class="right" style="width:120px">Summa</th><th style="width:40px"></th></tr></thead><tbody id="kt">' + qator() + qator() + qator() + '</tbody>' +
-    '<tfoot><tr><td colspan="5"><button type="button" class="g sm" id="kq">' + ic('plus', 14) + ' Qator qo\'shish</button></td><td class="right n"><b id="kjami">0</b></td><td></td></tr></tfoot></table></div>' +
-    '<datalist id="kirl">' + d.rows.map(function (r) { return '<option value="' + esc(r.nom) + '">' + esc(r.kategoriya || '') + ' · ' + sonK(r.qoldiq) + ' ' + esc(r.birlik) + '</option>'; }).join('') + '</datalist>' +
-    '<datalist id="obir"><option>dona</option><option>ml</option><option>l</option><option>g</option><option>quti</option><option>to\'plam</option><option>test</option><option>flakon</option></datalist>' +
-    '<datalist id="oyet">' + d.yetkazuvchilar.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</datalist>' +
-    (A ? '<label class="cb" style="margin-top:14px"><input type="checkbox" id="kxar" checked> Summani xarajatga yozish («Reagentlar»)</label><div id="kturw" style="max-width:420px">' + turiSeg('ktur', 'otkazma') + '</div>' : '') +
-    '<p class="muted sm">Omborda bor nomni tanlasangiz — qoldig\'iga qo\'shiladi. Yangi nom yozsangiz — yangi pozitsiya ochiladi. Narx bo\'sh qolsa — oldingi narx olinadi.</p>' +
-    '<div class="row"><button type="button" class="auto" id="ksv">' + ic('check', 16) + ' Kirimni saqlash</button><a class="btn g auto" href="#/ombor">Orqaga</a></div></div>' +
-    (oxirgi ? '<div class="card"><h2>Oxirgi 30 kundagi kirimlar</h2><div class="tw"><table><thead><tr><th>Sana</th><th>Nomi</th><th class="right">Miqdor</th><th class="right">Summa</th><th>Yetkazuvchi / hujjat</th><th>Kim</th></tr></thead><tbody>' +
-      (oxirgi.rows.length ? oxirgi.rows.slice(0, 60).map(function (r) {
-        return '<tr><td class="muted nowrap">' + esc(sanaF(r.sana)) + '</td><td>' + esc(r.nom) + '</td><td class="right n">' + sonK(r.miqdor) + ' ' + esc(r.birlik) + '</td><td class="right n">' + pul(r.summa) +
-          '</td><td class="sm">' + esc([r.yetkazuvchi, r.hujjat].filter(Boolean).join(' · ')) + '</td><td>' + esc(r.kim_ism || '') + '</td></tr>';
-      }).join('') : '<tr><td colspan="6">' + bosh("Kirim yo'q", 'truck') + '</td></tr>') + '</tbody></table></div></div>' : '');
-  var kt = $('#kt');
-  function hisob() {
-    var j = 0;
-    $$('tr', kt).forEach(function (tr) {
-      var m = parseFloat(($('.km', tr).value || '0').replace(',', '.')) || 0, n = num($('.kp', tr).value), s = Math.round(m * n);
-      $('.ks', tr).textContent = pul(s); j += s;
-    });
-    $('#kjami').textContent = pul(j);
-  }
-  kt.addEventListener('input', function (e) {
-    OZGARGAN = true;
-    if (e.target.classList.contains('kn')) {
-      var tr = e.target.closest('tr'), r = BY[e.target.value.trim().toLowerCase()];
-      if (r) {
-        if (!$('.kb', tr).value) $('.kb', tr).value = r.birlik;
-        if (!$('.kp', tr).value && r.narx) $('.kp', tr).value = pul(r.narx);
-        if (tr === kt.lastElementChild) kt.insertAdjacentHTML('beforeend', qator());
-      }
-    }
-    hisob();
-  });
-  kt.addEventListener('click', function (e) { if (e.target.closest('[data-del]')) { e.target.closest('tr').remove(); if (!kt.children.length) kt.insertAdjacentHTML('beforeend', qator()); hisob(); } });
-  $('#kq').onclick = function () { kt.insertAdjacentHTML('beforeend', qator()); $('tr:last-child .kn', kt).focus(); };
-  var kx = $('#kxar'); if (kx) kx.onchange = function () { $('#kturw').hidden = !kx.checked; };
-  $('#ksv').onclick = function () {
-    var qs = $$('tr', kt).map(function (tr) {
-      var nom = $('.kn', tr).value.trim(), r = BY[nom.toLowerCase()];
-      return { id: r ? r.id : null, nom: nom, miqdor: $('.km', tr).value, birlik: $('.kb', tr).value, narx: String(num($('.kp', tr).value) || ''), muddat: $('.kd', tr).value };
-    }).filter(function (x) { return x.nom && x.miqdor; });
-    if (!qs.length) { toast('Kamida bitta nom va miqdor kiriting.', 'ogoh'); return; }
-    jim(bajar(this, async function () {
-      var r = await rpc('ombor_kirim', { p: { yetkazuvchi: $('#kyet').value, hujjat: $('#khuj').value, izoh: $('#kiz').value,
-        xarajat: !!(kx && kx.checked), turi: A ? turiOl('ktur', V) : 'naqd', qatorlar: qs } });
-      OZGARGAN = false;
-      toast('Kirim saqlandi: ' + r.soni + ' ta pozitsiya' + (r.yangi ? ' (' + r.yangi + ' yangi)' : '') + (r.jami ? ', ' + pul(r.jami) + " so'm" : '') + '.', 'ok');
-      location.hash = '#/ombor';
-    }));
-  };
-};
-
 /* =====================================================================
    SAHIFALAR — 3-qism: sozlamalar, xodimlar, parol, yordam
    ===================================================================== */
@@ -2264,8 +2038,7 @@ VIEWS.sozlamalar = async function (V, p) {
     h += '<div class="card" style="max-width:760px"><form id="qf"><h2>Qabulxona uchun qoidalar</h2>' +
       '<p class="muted sm">Qarzga ishlanmaydi: bemor faqat to\'liq to\'lov bilan qabul qilinadi.</p>' +
       '<label>Qabulxona bera oladigan eng katta chegirma (%)</label><input name="max_chegirma" type="number" min="0" max="100" value="' + esc(s.max_chegirma || '10') + '" style="max-width:120px">' +
-      '<h2 style="margin-top:22px">Ombor va zaxira</h2>' +
-      '<label>Reagent yaroqlilik muddati necha kun qolganda ogohlantirsin</label><input name="ombor_ogoh_kun" type="number" min="1" max="365" value="' + esc(s.ombor_ogoh_kun || '30') + '" style="max-width:120px">' +
+      '<h2 style="margin-top:22px">Zaxira</h2>' +
       qd('auto_zaxira', 'Har kuni avtomatik zaxira', "Administrator kuniga birinchi marta kirganda zaxira fayli kompyuterga o'zi yuklab olinadi.") +
       '<div><button style="margin-top:16px">' + ic('check', 16) + ' Saqlash</button></div></form></div>';
   }
@@ -2275,9 +2048,9 @@ VIEWS.sozlamalar = async function (V, p) {
       '<div class="msg xato">' + ic('help') + '<span>Bu amalni <b>ortga qaytarib bo\'lmaydi</b>. Shuning uchun avval zaxira fayli avtomatik yuklab olinadi — ' +
       'kerak bo\'lsa «Zaxira» bo\'limidan qayta tiklaysiz.</span></div>' +
       '<label class="qd"><input type="radio" name="ttur" value="sinov" checked><span><b>Sinov ma\'lumotlarini o\'chirish</b><small>Bemorlar, qabullar, natijalar, to\'lovlar, otkazlar, xarajatlar, kassa, jurnal o\'chadi. ' +
-      'Narxlar, xodimlar, foizlar, shifokorlar, ombor va sozlamalar qoladi. Ishga tushirishdan oldin sinab ko\'rgan bo\'lsangiz — shuni tanlang.</small></span></label>' +
+      'Narxlar, xodimlar, foizlar, shifokorlar va sozlamalar qoladi. Ishga tushirishdan oldin sinab ko\'rgan bo\'lsangiz — shuni tanlang.</small></span></label>' +
       '<label class="qd"><input type="radio" name="ttur" value="hammasi"><span><b>To\'liq tozalash (boshlang\'ich holat)</b><small>Yuqoridagilar + narxlar boshlang\'ich ro\'yxatga qaytadi, ' +
-      'shifokorlar va ombor o\'chadi. Xodimlar hisoblari qoladi.</small></span></label>' +
+      'shifokorlar o\'chadi. Xodimlar hisoblari qoladi.</small></span></label>' +
       '<label>Tasdiqlash uchun <b>TASDIQLAYMAN</b> deb yozing</label><input id="ttas" autocomplete="off" placeholder="TASDIQLAYMAN" style="max-width:260px">' +
       '<div><button type="button" class="r" id="tbtn" style="margin-top:14px">' + ic('trash', 16) + ' Zaxira olib, tozalash</button></div></div>';
   }
@@ -2291,7 +2064,7 @@ VIEWS.sozlamalar = async function (V, p) {
         (ti.birinchi && kunFarq(ti.birinchi) > 20 ? 'Hozirgi sur\'atda taxminan ' + Math.min(50, Math.max(1, Math.round((500 - mb) / (mb / kunFarq(ti.birinchi)) / 365))) + ' yilga yetadi.' : 'Joy yetarli.')) + '</p></div>' +
       '<div class="card"><h2>' + ic('help') + ' Ma\'lumotlar</h2>' +
       [['Dastur versiyasi', esc(ti.versiya)], ['Bemorlar', pul(ti.bemorlar)], ['Buyurtmalar', pul(ti.buyurtmalar)], ['Natijalar', pul(ti.natijalar)], ["To'lovlar", pul(ti.tolovlar)],
-       ['Faol xodimlar', ti.xodimlar], ['Ombordagi reagentlar', ti.ombor], ['Jurnal yozuvlari', pul(ti.jurnal)],
+       ['Faol xodimlar', ti.xodimlar], ['Jurnal yozuvlari', pul(ti.jurnal)],
        ['Birinchi qabul', ti.birinchi ? esc(sanaF(ti.birinchi)) : '—'], ['Oxirgi zaxira', ti.oxirgi_zaxira ? esc(sanaF(ti.oxirgi_zaxira)) : '<b class="qarz">olinmagan</b>'],
        ['Brauzer', esc((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/) || [''])[0])]].map(function (r) {
         return '<div class="kv"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
@@ -2438,7 +2211,7 @@ function sozlamaBogla(V, tab, d) {
     e.preventDefault();
     jim(bajar($('button', qf), async function () {
       await rpc('sozlama_saqla', { p: {
-        auto_zaxira: qf.auto_zaxira.checked ? '1' : '0', max_chegirma: qf.max_chegirma.value, ombor_ogoh_kun: qf.ombor_ogoh_kun.value } });
+        auto_zaxira: qf.auto_zaxira.checked ? '1' : '0', max_chegirma: qf.max_chegirma.value } });
       ME = await rpc('men'); qobiq(); await yonalish();
     }, 'Qoidalar saqlandi.'));
   });
@@ -2670,8 +2443,7 @@ VIEWS.yordam = async function (V) {
     '<div><div class="card"><h2>Laborant va UTT shifokori</h2>' +
     qs(1, '«Laboratoriya» yoki «UTT» bo\'limi', "Kutayotgan bemorlar navbat raqami bilan chiqadi. Ro'yxat o'zi yangilanadi.") +
     qs(2, '«Natijani kiritish»', "Raqamni yozing, <b>Enter</b> — keyingi katak. Me'yordan chiqsa qizil bo'ladi. UTT da xulosani yozing yoki «Shablonni qo'yish».") +
-    qs(3, '«Saqlash»', "Hammasi to'ldirilsa — «Tayyor» bo'ladi va qabulxonaga ko'rinadi. Foizingiz bo'lsa — «Mening ulushim» bo'limida avtomatik hisoblanadi.") +
-    qs(4, 'Reagentlar (Ombor)', "Reagent yangi kelsa — «Ombor» → «Kirim». Ishlatganda — reagent yonidagi «Sarf». Kam qolsa yoki muddati yaqinlashsa, bosh sahifada ogohlantirish chiqadi.") + '</div>' +
+    qs(3, '«Saqlash»', "Hammasi to'ldirilsa — «Tayyor» bo'ladi va qabulxonaga ko'rinadi. Foizingiz bo'lsa — «Mening ulushim» bo'limida avtomatik hisoblanadi.") + '</div>' +
     '<div class="card"><h2>Xato qildim — nima qilaman?</h2>' +
     lr("Noto'g'ri tahlil tanladim", "Buyurtmani oching → tahlil yonidagi «Otkaz» → sabab va telefonni yozing. Yetishmasa — pastdan «Qo'shish».") +
     lr("Summani noto'g'ri oldim", "To'lovlar ro'yxatida «Qaytarish» (faqat o'zingiz bugun olgan to'lov), keyin to'g'risini oling.") +
